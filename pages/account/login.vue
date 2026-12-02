@@ -18,6 +18,10 @@ const resendEmail = ref('');
 const resendMessage = ref('');
 const resending = ref(false);
 const submitting = ref(false);
+const otp = ref('');
+const passwordChanged = ref(false); // sent here after a change of password (two-factor on)
+// The API asks the code of the authenticator app of an administrator
+const askOtp = ref(false);
 const loginForm = ref(null);
 const formValid = ref(true);
 const apiBaseUrl = useApiBaseUrl();
@@ -47,7 +51,7 @@ const handleLogin = async () => {
 
   submitting.value = true;
   try {
-    const success = await auth.login(username.value, password.value);
+    const success = await auth.login(username.value, password.value, otp.value.trim());
     if (success) {
       // a link to confirm a new e-mail address was opened before signing in: go back to it
       router.push(
@@ -61,6 +65,21 @@ const handleLogin = async () => {
   } catch (error) {
     if (error?.accountStatus) {
       accountStatus.value = error.accountStatus;
+      return;
+    }
+    if (error?.setupToken) {
+      // kept for the set-up page only: not in the address, nor in the storage of the browser
+      sessionStorage.setItem('two_factor_setup_token', error.setupToken);
+      router.push('/account/two-factor');
+      return;
+    }
+    if (error?.twoFactorRequired) {
+      // the first answer only asks the code; a second one with a wrong code says so
+      if (askOtp.value) loginErrorMessage.value = 'Wrong code. Check your app and try again.';
+      askOtp.value = true;
+      otp.value = '';
+      await nextTick();
+      loginForm.value?.resetValidation(); // an emptied field is not an error to show yet
       return;
     }
     const response = error?.response;
@@ -112,6 +131,14 @@ onMounted(() => {
   const status = String(route.query.account_status || '');
   if (['awaiting_review', 'awaiting_email_confirmation'].includes(status)) {
     accountStatus.value = status;
+  }
+  if (sessionStorage.getItem('password_changed')) {
+    passwordChanged.value = true;
+    sessionStorage.removeItem('password_changed');
+  }
+  if (route.query.two_factor === 'password_required') {
+    loginErrorMessage.value =
+      'Administrators sign in with their password and an authenticator code: ORCID is not available for them.';
   }
   const errorParam = route.query.error;
   if (errorParam === 'no_token') {
@@ -185,6 +212,9 @@ onMounted(() => {
                 {{ resendMessage }}
               </div>
             </v-alert>
+            <v-alert v-if="passwordChanged" type="success" variant="tonal" class="mb-4">
+              Your password was changed. Sign in with the new one and the code of your app.
+            </v-alert>
             <v-alert v-if="loginErrorMessage" type="error" variant="tonal" class="mb-4">
               {{ loginErrorMessage }}
               <div v-if="showInactiveHint" class="text-body-2 mt-2">
@@ -220,6 +250,21 @@ onMounted(() => {
             class="mb-1"
             required
             @click:append-inner="showPassword = !showPassword"
+          />
+          <v-text-field
+            v-if="askOtp"
+            v-model="otp"
+            :rules="[(v) => !!v || 'The code is required']"
+            label="Authenticator code"
+            hint="The 6 digits of your authenticator app, or a recovery code"
+            persistent-hint
+            variant="outlined"
+            density="comfortable"
+            autocomplete="one-time-code"
+            inputmode="numeric"
+            autofocus
+            class="mb-2"
+            required
           />
           <p class="text-body-2 text-end mb-4">
             <nuxt-link class="text-primary" to="/account/forgot-password"

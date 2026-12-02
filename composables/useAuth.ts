@@ -25,13 +25,14 @@ export function useAuth() {
     }
   };
 
-  const login = async (username: string, password: string) => {
+  const login = async (username: string, password: string, otp = '') => {
     try {
       const res = await axios.post(
         `${baseUrl.value}/auth/jwt/create/`,
         {
           username,
           password,
+          ...(otp ? { otp } : {}),
         },
         {
           headers: { 'Content-Type': 'application/json' },
@@ -52,6 +53,9 @@ export function useAuth() {
       // account_status: set by the API when the password is right but the account is pending
       throw Object.assign(new Error(msg), {
         accountStatus: error.response?.data?.account_status as string | undefined,
+        // an administrator: the code of the authenticator app is asked, or must be set up first
+        twoFactorRequired: !!error.response?.data?.two_factor_required,
+        setupToken: error.response?.data?.setup_token as string | undefined,
       });
     }
   };

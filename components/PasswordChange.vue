@@ -74,8 +74,12 @@ const submit = async () => {
     try {
       await login(username as string, newPassword);
       done.value = true;
-    } catch {
+    } catch (e) {
       logout();
+      // two-factor on: the code is not at hand here, so the sign-in page says what happened
+      const twoFactor = (e as { twoFactorRequired?: boolean }).twoFactorRequired;
+      // (not in the address: the account page also redirects to the sign-in when the user is gone)
+      if (twoFactor) sessionStorage.setItem('password_changed', '1');
       router.push('/account/login');
     }
   } catch (error) {
