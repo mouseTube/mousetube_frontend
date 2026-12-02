@@ -2,7 +2,7 @@
 import { Database } from '@lucide/vue';
 import { doiLink, downloadLink } from '@/composables/zenodoLink';
 
-// The page of one dataset: what it gathers, its sessions and its files.
+// The page of one dataset: what it gathers and its files.
 interface FileType {
   id: number;
   name: string;
@@ -35,7 +35,6 @@ const description = shortText(
 );
 
 const files = computed(() => dataset.value.files ?? []);
-const sessions = computed(() => dataset.value.recording_sessions ?? []);
 
 // the files, found by their name, their DOI or what is said of their session
 const search = ref('');
@@ -368,23 +367,6 @@ const copy = async (what: string, text: string) => {
         </div>
 
         <aside class="o-side">
-          <section v-if="sessions.length" class="o-card">
-            <h2 class="o-card__title">
-              <v-icon size="18">mdi-microphone-variant</v-icon> Recording sessions ({{
-                sessions.length
-              }})
-            </h2>
-            <v-chip
-              v-for="session in sessions"
-              :key="session.id"
-              label
-              variant="tonal"
-              size="small"
-              class="me-2 mb-2"
-              >{{ session.name }}</v-chip
-            >
-          </section>
-
           <section class="o-card">
             <h2 class="o-card__title">
               <v-icon size="18">mdi-share-variant</v-icon> Cite and share
