@@ -219,7 +219,14 @@ onMounted(async () => {
               title="Toggle favorite"
               @click.stop="toggleFavorite(group.software.id)"
             />
-            {{ group.software.name }}
+            <NuxtLink
+              v-if="group.software.status === 'validated'"
+              :to="`/software/${group.software.id}`"
+              class="object-link"
+              @click.stop
+              >{{ group.software.name }}</NuxtLink
+            >
+            <template v-else>{{ group.software.name }}</template>
           </div>
           <div class="entry-meta">
             {{

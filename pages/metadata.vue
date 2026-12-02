@@ -6,6 +6,12 @@ import { ref, onMounted } from 'vue';
 import axios from 'axios';
 import { useApiBaseUrl } from '~/composables/useApiBaseUrl';
 
+useSeoMeta({
+  title: 'Metadata',
+  description:
+    'The schemas of the metadata of mouseTube: how a session, a protocol, an animal and a file are described.',
+});
+
 ////////////////////////////////
 // SCHEMA LIST
 ////////////////////////////////

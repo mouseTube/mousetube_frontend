@@ -16,6 +16,11 @@ import { Users } from '@lucide/vue';
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
+useSeoMeta({
+  title: 'Team',
+  description: 'The team and the institutions behind mouseTube.',
+});
+
 ////////////////////////////////
 // DATA
 ////////////////////////////////

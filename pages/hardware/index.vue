@@ -21,6 +21,12 @@ import ListFilters from '@/components/ListFilters.vue';
 import ActiveFilters from '@/components/ActiveFilters.vue';
 import HardwareModal from '@/components/modals/HardwareModal.vue';
 
+useSeoMeta({
+  title: 'Hardware',
+  description:
+    'The microphones, sound cards, amplifiers and speakers used to record mouse ultrasonic vocalizations.',
+});
+
 const { currentUser, token, id_user, fetchUser } = useAuth();
 ////////////////////////////
 // DATA
@@ -341,7 +347,14 @@ onMounted(async () => {
                       class="text-truncate"
                       style="max-width: 300px; display: inline-block; cursor: help"
                     >
-                      {{ item.name }}
+                      <NuxtLink
+                        v-if="item.status === 'validated'"
+                        :to="`/hardware/${item.id}`"
+                        class="object-link"
+                        @click.stop
+                        >{{ item.name }}</NuxtLink
+                      >
+                      <template v-else>{{ item.name }}</template>
                     </span>
                   </template>
                   <span>{{ item.description }}</span>
@@ -458,7 +471,16 @@ onMounted(async () => {
                         hard.raw.type.charAt(0).toUpperCase() + hard.raw.type.slice(1)
                       }}</span>
                     </v-tooltip>
-                    <v-card-title>{{ hard.raw.name }}</v-card-title>
+                    <v-card-title>
+                      <NuxtLink
+                        v-if="hard.raw.status === 'validated'"
+                        :to="`/hardware/${hard.raw.id}`"
+                        class="object-link"
+                        @click.stop
+                        >{{ hard.raw.name }}</NuxtLink
+                      >
+                      <template v-else>{{ hard.raw.name }}</template>
+                    </v-card-title>
                     <v-card-subtitle v-if="hard.raw.made_by"
                       >made by {{ hard.raw.made_by }}</v-card-subtitle
                     >

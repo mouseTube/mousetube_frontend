@@ -11,6 +11,7 @@ Code under GPL v3.0 licence
 import FileDetails from '@/components/FileDetails.vue';
 import { doiLink, downloadLink } from '@/composables/zenodoLink';
 import UsvDetections from '@/components/UsvDetections.vue';
+import { fileFacts, fileTerms } from '@/composables/fileFacts';
 ////////////////////////////////
 // IMPORT
 ////////////////////////////////
@@ -23,6 +24,12 @@ import { useAuth } from '@/composables/useAuth';
 import { useRouter } from 'vue-router';
 import ListFilters from '@/components/ListFilters.vue';
 import ActiveFilters from '@/components/ActiveFilters.vue';
+
+useSeoMeta({
+  title: 'Vocalizations',
+  description:
+    'Recordings of mouse ultrasonic vocalizations to search and listen to, with their spectrograms, sessions and animals.',
+});
 
 const { currentUser, token, id_user, fetchUser } = useAuth();
 
@@ -229,64 +236,8 @@ onMounted(async () => {
   await loadUserPreferences();
 });
 
-// Ontology terms attached to a file: the animals (sex, stage, treatment, diet) and the session
-// (behaviors recorded), each linking to its definition.
-const termsOf = (file) => {
-  const terms = [];
-  const add = (kind, term) => {
-    if (term?.curie && !terms.some((t) => t.term.curie === term.curie)) terms.push({ kind, term });
-  };
-  for (const subject of file.subjects || []) {
-    const profile = subject.animal_profile;
-    add('Species', profile?.strain?.species?.ontology_term);
-    add('Strain', profile?.strain?.ontology_term);
-    add('Sex', profile?.sex_term);
-    add('Stage', profile?.age_term);
-    add('Treatment', profile?.treatment_term);
-    add('Diet', profile?.diet_term);
-  }
-  for (const profile of file.recording_session?.animal_profiles || []) {
-    add('Species', profile.strain?.species?.ontology_term);
-    add('Strain', profile.strain?.ontology_term);
-    add('Sex', profile.sex_term);
-    add('Stage', profile.age_term);
-    add('Treatment', profile.treatment_term);
-    add('Diet', profile.diet_term);
-  }
-  for (const term of file.recording_session?.behavior_terms || []) add('Behavior', term);
-  return terms;
-};
-
-// Readable summary of a file: label above value, real units, a human date.
-const formatDate = (value) => {
-  const d = value ? new Date(value) : null;
-  return d && !isNaN(d)
-    ? d.toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        timeZone: 'UTC',
-      })
-    : 'N/A';
-};
-const formatRate = (hz) =>
-  hz ? (hz >= 1000 ? `${+(hz / 1000).toFixed(1)} kHz` : `${hz} Hz`) : 'N/A';
-const facts = (file) => {
-  const session = file.recording_session || {};
-  const profiles = (file.subjects || [])
-    .filter((s) => s.animal_profile)
-    .map((s) => s.animal_profile.name);
-  const animals = profiles.length ? profiles : (session.animal_profiles || []).map((p) => p.name);
-  return [
-    { label: 'Protocol', value: session.protocol?.name || 'N/A', chip: 'teal' },
-    { label: 'Animal profile', value: animals.join(', ') || 'N/A', chip: 'red' },
-    { label: 'Duration', value: file.duration ? `${file.duration} s` : 'N/A' },
-    { label: 'Date', value: formatDate(session.date) },
-    { label: 'Format', value: file.format || 'N/A' },
-    { label: 'Sampling rate', value: formatRate(file.sampling_rate) },
-    { label: 'Bit depth', value: file.bit_depth ? `${file.bit_depth} bits` : 'N/A' },
-  ];
-};
+const termsOf = fileTerms;
+const facts = fileFacts;
 </script>
 
 <template>
@@ -485,7 +436,16 @@ const facts = (file) => {
                     <div class="card-head">
                       <div class="card-head-text">
                         <v-card-title class="font-weight-bold card-title">
-                          {{ file.name ? file.name : file.link.split('/').pop() }}
+                          <NuxtLink
+                            v-if="['shared', 'published'].includes(file.recording_session?.status)"
+                            :to="`/vocalization/${file.id}`"
+                            class="object-link"
+                            @click.stop
+                            >{{ file.name ? file.name : file.link.split('/').pop() }}</NuxtLink
+                          >
+                          <template v-else>{{
+                            file.name ? file.name : file.link.split('/').pop()
+                          }}</template>
                         </v-card-title>
                         <v-card-subtitle>
                           {{ file.recording_session.created_by?.first_name || '' }}
@@ -681,64 +641,6 @@ const facts = (file) => {
 .ror-link:hover {
   text-decoration: underline;
 }
-.card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 4px 16px 0 0;
-}
-.card-head-text {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-.card-title {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.card-head-side {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-top: 12px;
-}
-.downloads-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #fbeaea;
-  color: #666;
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.repo-logo-badge {
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  padding: 0 10px;
-  background: #fff;
-  border: 1px solid #eee;
-  border-radius: 12px;
-}
-.repo-logo-badge img {
-  display: block;
-  height: 26px;
-  width: auto;
-  max-width: 110px;
-  object-fit: contain;
-}
-.hover-effect:hover {
-  transform: scale(1.05);
-  background-color: #f7e2e2;
-  transition:
-    background-color 0.3s ease,
-    transform 0.3s ease;
-}
-
 a {
   text-decoration: none;
   color: rgb(219, 98, 98);

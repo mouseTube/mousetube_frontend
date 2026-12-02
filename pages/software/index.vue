@@ -12,6 +12,12 @@ import ListFilters from '@/components/ListFilters.vue';
 import ActiveFilters from '@/components/ActiveFilters.vue';
 import SoftwareModal from '@/components/modals/SoftwareModal.vue';
 
+useSeoMeta({
+  title: 'Software',
+  description:
+    'The software used to record and analyze mouse ultrasonic vocalizations, with their versions and references.',
+});
+
 const { currentUser, token, id_user, fetchUser } = useAuth();
 
 ////////////////////////////////
@@ -175,10 +181,7 @@ onMounted(async () => {
   await loadUserPreferences();
 });
 
-// One color per kind of software, so the type reads at a glance.
-const typeColor = (type) =>
-  ({ acquisition: 'blue', analysis: 'red', 'acquisition and analysis': 'orange' })[type] ||
-  'grey-darken-3';
+const typeColor = softwareTypeColor; // one color per kind of software (see objectTypes)
 </script>
 
 <template>
@@ -328,7 +331,14 @@ const typeColor = (type) =>
                       class="text-truncate"
                       style="max-width: 250px; display: inline-block; cursor: help"
                     >
-                      {{ item.name }}
+                      <NuxtLink
+                        v-if="item.status === 'validated'"
+                        :to="`/software/${item.id}`"
+                        class="object-link"
+                        @click.stop
+                        >{{ item.name }}</NuxtLink
+                      >
+                      <template v-else>{{ item.name }}</template>
                     </span>
                   </template>
                   <span style="max-width: 70vw; display: inline-block; white-space: normal">{{
@@ -431,7 +441,14 @@ const typeColor = (type) =>
                     elevated
                   >
                     <v-card-title>
-                      {{ software.name }}
+                      <NuxtLink
+                        v-if="software.status === 'validated'"
+                        :to="`/software/${software.id}`"
+                        class="object-link"
+                        @click.stop
+                        >{{ software.name }}</NuxtLink
+                      >
+                      <template v-else>{{ software.name }}</template>
                     </v-card-title>
                     <v-card-subtitle>
                       {{ software.made_by }}
