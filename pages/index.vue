@@ -14,6 +14,12 @@ Code under GPL v3.0 licence
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
 
+useSeoMeta({
+  title: 'Mouse ultrasonic vocalizations',
+  description:
+    'The open database of mouse ultrasonic vocalizations: recordings, protocols, animals, equipment and analyses, shared with their DOI.',
+});
+
 ////////////////////////////////
 // DATA
 ////////////////////////////////

@@ -13,8 +13,21 @@ const text = (...parts: unknown[]) =>
     .filter((p) => p !== null && p !== undefined && String(p).trim() !== '')
     .join(' ')
     .trim();
+// an item links to its own page once it is validated (what nobody validated has none yet)
+const page = (kind: string, x: any) =>
+  x?.id && x.status === 'validated' ? `/${kind}/${x.id}` : undefined;
 const named = (list?: any[]) =>
-  (list ?? []).map((x) => ({ text: x.name, sub: x.made_by ? `by ${x.made_by}` : '' }));
+  (list ?? []).map((x) => ({
+    text: x.name,
+    sub: x.made_by ? `by ${x.made_by}` : '',
+    to: page('hardware', x),
+  }));
+const softwareOf = (list?: any[]) =>
+  (list ?? []).map((x) => ({
+    text: x.software_name || x.software?.name,
+    sub: x.version ? `v${x.version}` : '',
+    to: page('software', x.software),
+  }));
 
 const session = computed(() => props.file?.recording_session ?? {});
 const protocol = computed(() => session.value.protocol ?? {});
@@ -64,7 +77,7 @@ const sessionRows = computed(() =>
     },
     {
       label: 'Animal profiles',
-      items: (session.value.animal_profiles ?? []).map((p: any) => ({ text: p.name })),
+      items: (session.value.animal_profiles ?? []).map((p: any) => ({ text: profileName(p.name) })),
     },
   ])
 );
@@ -78,6 +91,7 @@ const equipment = computed(() =>
     },
     { label: 'Amplifiers', items: named(session.value.equipment_acquisition_hardware_amplifiers) },
     { label: 'Speakers', items: named(session.value.equipment_acquisition_hardware_speakers) },
+    { label: 'Software', items: softwareOf(session.value.equipment_acquisition_software) },
   ])
 );
 
@@ -107,7 +121,7 @@ const hasAnything = computed(
         <dl class="fd-list">
           <template
             v-for="row in filled([
-              { label: 'Animal profile', value: subject.animal_profile?.name },
+              { label: 'Animal profile', value: profileName(subject.animal_profile?.name) },
               { label: 'Sex', value: subject.animal_profile?.sex },
               { label: 'Genotype', value: subject.animal_profile?.genotype },
               { label: 'Treatment', value: subject.animal_profile?.treatment },
@@ -187,6 +201,7 @@ const hasAnything = computed(
               size="small"
               label
               variant="tonal"
+              :to="item.to"
               class="fd-chip me-1 mb-1"
             >
               {{ item.text

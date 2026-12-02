@@ -407,3 +407,261 @@ h1 {
   color: rgb(var(--v-theme-primary));
 }
 </style>
+
+<style>
+/* the name of an object that has a page of its own: it looks like the text, and shows it is a link when the pointer is on it */
+.object-link {
+  color: inherit;
+  text-decoration: none;
+}
+.object-link:hover {
+  text-decoration: underline;
+}
+</style>
+
+<style>
+/* the head of a vocalization card (the list, and the page of one vocalization) */
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 16px 0 0;
+}
+.card-head-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.card-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.card-head-side {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+}
+.downloads-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fbeaea;
+  color: #666;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.repo-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 10px;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+}
+.repo-logo-badge img {
+  display: block;
+  height: 26px;
+  width: auto;
+  max-width: 110px;
+  object-fit: contain;
+}
+.hover-effect:hover {
+  transform: scale(1.05);
+  background-color: #f7e2e2;
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s ease;
+}
+</style>
+
+<style>
+/* the page of one object (vocalization, dataset, software, hardware): a head, tiles, then the
+   content in two columns (what it shows on the left, what surrounds it on the right) */
+.object-page {
+  max-width: 1120px;
+  width: 100%;
+  padding: 28px 16px 48px;
+}
+.object-page .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #666;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.object-page .back:hover {
+  color: rgb(var(--v-theme-primary));
+}
+.o-hero,
+.o-card,
+.o-tile {
+  background: #fff;
+  border: 1px solid #e4e4e4;
+  border-radius: 16px;
+}
+.o-hero {
+  margin-top: 14px;
+  padding: 22px 24px;
+}
+.o-hero__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.o-hero__top > :first-child {
+  flex: 1 1 320px; /* the title takes the room that is left: the side stays on its row */
+  min-width: 0;
+}
+.o-hero__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.o-hero__title svg,
+.o-hero__title .v-icon {
+  flex: 0 0 auto;
+  color: rgb(var(--v-theme-primary));
+}
+.o-hero__sub {
+  margin-top: 4px;
+  color: #666;
+}
+.o-hero__side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.o-hero__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.o-hero__text {
+  margin: 14px 0 0;
+  white-space: pre-line;
+  color: #333;
+  max-width: 80ch;
+}
+.o-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.o-tile {
+  padding: 14px 16px;
+  border-radius: 14px;
+}
+.o-tile__value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.o-tile__label {
+  margin-top: 2px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #777;
+}
+.o-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  margin-top: 20px;
+  align-items: start;
+}
+.o-main,
+.o-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+@media (max-width: 960px) {
+  .o-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.o-card {
+  padding: 18px 20px;
+  min-width: 0;
+}
+.o-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #555;
+}
+.o-card__title .v-icon {
+  color: rgb(var(--v-theme-primary));
+}
+.o-card p {
+  margin: 0;
+  white-space: pre-line;
+  color: #333;
+}
+.o-card p + p {
+  margin-top: 8px;
+}
+.o-card a:not(.v-chip) {
+  color: rgb(var(--v-theme-primary));
+  text-decoration: none;
+}
+.o-card a:not(.v-chip):hover {
+  text-decoration: underline;
+}
+/* a row of a list inside a card: a name, and something smaller next to it */
+.o-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-top: 1px solid #eee;
+}
+.o-row:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+.o-row small {
+  color: #777;
+}
+.o-image {
+  margin: 0;
+}
+.o-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.o-image figcaption {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: #777;
+}
+</style>

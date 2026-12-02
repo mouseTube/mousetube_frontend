@@ -160,7 +160,14 @@ onMounted(async () => {
               title="Toggle favorite"
               @click.stop="hw.id && toggleFavorite(hw.id)"
             />
-            {{ hw.name }}
+            <NuxtLink
+              v-if="hw.status === 'validated' && hw.id"
+              :to="`/hardware/${hw.id}`"
+              class="object-link"
+              @click.stop
+              >{{ hw.name }}</NuxtLink
+            >
+            <template v-else>{{ hw.name }}</template>
           </div>
           <div class="entry-meta">
             <component :is="typeIcon(hw.type)" v-if="typeIcon(hw.type)" :size="16" />

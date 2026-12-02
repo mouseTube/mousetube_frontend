@@ -17,6 +17,12 @@ import axios from 'axios';
 import debounce from 'lodash-es/debounce';
 import { Warehouse } from '@lucide/vue';
 
+useSeoMeta({
+  title: 'Repositories',
+  description:
+    'The repositories where the mouse ultrasonic vocalization datasets of mouseTube are archived.',
+});
+
 ////////////////////////////////
 // DATA
 ////////////////////////////////
