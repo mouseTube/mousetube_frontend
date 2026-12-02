@@ -112,6 +112,32 @@ const copy = async (what: string, text: string) => {
         <div class="o-hero__top">
           <h1 class="o-hero__title"><Database :size="26" /> {{ dataset.name }}</h1>
           <div class="o-hero__side">
+            <v-menu location="bottom end">
+              <template #activator="{ props: menuProps }">
+                <v-btn
+                  v-bind="menuProps"
+                  variant="outlined"
+                  color="grey-darken-2"
+                  prepend-icon="mdi-share-variant"
+                  title="Copy the link or the DOI"
+                >
+                  Share
+                </v-btn>
+              </template>
+              <v-list density="compact">
+                <v-list-item
+                  prepend-icon="mdi-link-variant"
+                  title="Copy the link to this page"
+                  @click="copy('Link', pageUrl)"
+                />
+                <v-list-item
+                  v-if="dataset.doi"
+                  prepend-icon="mdi-content-copy"
+                  :title="`Copy the DOI ${dataset.doi}`"
+                  @click="copy('DOI', dataset.doi!)"
+                />
+              </v-list>
+            </v-menu>
             <v-btn
               variant="outlined"
               color="grey-darken-2"
@@ -198,203 +224,171 @@ const copy = async (what: string, text: string) => {
         <p v-if="dataset.description" class="o-hero__text">{{ dataset.description }}</p>
       </header>
 
-      <div class="o-grid">
-        <div class="o-main">
-          <section class="o-card">
-            <h2 class="o-card__title">
-              <v-icon size="18">mdi-file-music-outline</v-icon> Files ({{ matching.length }})
-            </h2>
-            <v-text-field
-              v-if="files.length > 8"
-              v-model="search"
-              placeholder="Find a file by its name, its DOI, its animals or its protocol"
-              prepend-inner-icon="mdi-magnify"
-              variant="outlined"
-              density="compact"
-              hide-details
-              clearable
-              class="mb-3"
-            />
+      <div class="o-main mt-5">
+        <section class="o-card">
+          <h2 class="o-card__title">
+            <v-icon size="18">mdi-file-music-outline</v-icon> Files ({{ matching.length }})
+          </h2>
+          <v-text-field
+            v-if="files.length > 8"
+            v-model="search"
+            placeholder="Find a file by its name, its DOI, its animals or its protocol"
+            prepend-inner-icon="mdi-magnify"
+            variant="outlined"
+            density="compact"
+            hide-details
+            clearable
+            class="mb-3"
+          />
 
-            <article v-for="file in matching" :key="file.id" class="file-row">
-              <div class="file-row__main">
-                <div class="file-row__name">
-                  <NuxtLink
-                    :to="`/vocalization/${file.id}`"
-                    class="file-link"
-                    title="Open the page of this recording"
-                  >
-                    {{ file.name }}<v-icon size="16">mdi-chevron-right</v-icon>
-                  </NuxtLink>
-                </div>
-                <div
-                  v-if="file.session?.animal_profiles?.length || file.session?.chips?.length"
-                  class="file-row__meta"
+          <article v-for="file in matching" :key="file.id" class="file-row">
+            <div class="file-row__main">
+              <div class="file-row__name">
+                <NuxtLink
+                  :to="`/vocalization/${file.id}`"
+                  class="file-link"
+                  title="Open the page of this recording"
                 >
-                  <v-chip
-                    v-for="animal in file.session?.animal_profiles ?? []"
-                    :key="animal"
-                    size="small"
-                    label
-                    variant="outlined"
-                    prepend-icon="mdi-paw"
-                    >{{ profileName(animal) }}</v-chip
-                  >
-                  <v-chip
-                    v-for="chip in file.session?.chips ?? []"
-                    :key="chip"
-                    size="small"
-                    label
-                    variant="tonal"
-                    >{{ chip }}</v-chip
-                  >
-                </div>
-                <div v-if="file.doi" class="file-row__doi">
-                  DOI
-                  <a :href="doiLink(file.doi)" target="_blank" rel="noopener">{{ file.doi }}</a>
-                </div>
+                  {{ file.name }}<v-icon size="16">mdi-chevron-right</v-icon>
+                </NuxtLink>
               </div>
-
-              <div class="file-row__actions">
-                <span v-if="file.downloads" class="text-caption text-medium-emphasis">
-                  <v-icon size="14">mdi-download</v-icon> {{ file.downloads }}
-                </span>
-                <v-btn
-                  v-if="downloadLink(file)"
-                  color="teal-darken-2"
-                  variant="tonal"
+              <div
+                v-if="file.session?.animal_profiles?.length || file.session?.chips?.length"
+                class="file-row__meta"
+              >
+                <v-chip
+                  v-for="animal in file.session?.animal_profiles ?? []"
+                  :key="animal"
                   size="small"
-                  prepend-icon="mdi-download"
-                  :href="downloadLink(file)"
-                  target="_blank"
-                  rel="noopener"
-                  :title="`Download only ${file.name}`"
-                >
-                  WAV
-                </v-btn>
-                <v-btn
-                  v-if="hasMore(file)"
-                  size="small"
+                  label
                   variant="outlined"
-                  color="grey-darken-2"
-                  :append-icon="unfolded[file.id] ? 'mdi-chevron-up' : 'mdi-chevron-down'"
-                  :aria-expanded="!!unfolded[file.id]"
-                  title="The other files of this recording: images, analyses"
-                  @click="toggle(file)"
+                  prepend-icon="mdi-paw"
+                  >{{ profileName(animal) }}</v-chip
                 >
-                  Complementary files
-                </v-btn>
+                <v-chip
+                  v-for="chip in file.session?.chips ?? []"
+                  :key="chip"
+                  size="small"
+                  label
+                  variant="tonal"
+                  >{{ chip }}</v-chip
+                >
               </div>
+              <div v-if="file.doi" class="file-row__doi">
+                DOI
+                <a :href="doiLink(file.doi)" target="_blank" rel="noopener">{{ file.doi }}</a>
+              </div>
+            </div>
 
-              <div v-if="unfolded[file.id]" class="file-row__more">
-                <template v-if="onZenodo(file)">
-                  <div class="d-flex align-center flex-wrap ga-2">
-                    <strong>Files of this record</strong>
-                    <v-spacer />
+            <div class="file-row__actions">
+              <span v-if="file.downloads" class="text-caption text-medium-emphasis">
+                <v-icon size="14">mdi-download</v-icon> {{ file.downloads }}
+              </span>
+              <v-btn
+                v-if="downloadLink(file)"
+                color="teal-darken-2"
+                variant="tonal"
+                size="small"
+                prepend-icon="mdi-download"
+                :href="downloadLink(file)"
+                target="_blank"
+                rel="noopener"
+                :title="`Download only ${file.name}`"
+              >
+                WAV
+              </v-btn>
+              <v-btn
+                v-if="hasMore(file)"
+                size="small"
+                variant="outlined"
+                color="grey-darken-2"
+                :append-icon="unfolded[file.id] ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+                :aria-expanded="!!unfolded[file.id]"
+                title="The other files of this recording: images, analyses"
+                @click="toggle(file)"
+              >
+                Complementary files
+              </v-btn>
+            </div>
+
+            <div v-if="unfolded[file.id]" class="file-row__more">
+              <template v-if="onZenodo(file)">
+                <div class="d-flex align-center flex-wrap ga-2">
+                  <strong>Files of this record</strong>
+                  <v-spacer />
+                  <v-btn
+                    v-if="signedIn"
+                    color="teal-darken-2"
+                    variant="tonal"
+                    size="small"
+                    prepend-icon="mdi-folder-zip-outline"
+                    :loading="downloading['record:' + file.id]"
+                    :disabled="downloading['record:' + file.id]"
+                    title="Download every file of this record in one zip"
+                    @click="downloadRecord(file)"
+                  >
+                    Download all (zip)
+                  </v-btn>
+                </div>
+                <v-progress-linear
+                  v-if="!records[file.id] || records[file.id].loading"
+                  indeterminate
+                  class="my-2"
+                />
+                <v-alert
+                  v-else-if="records[file.id]?.error"
+                  type="warning"
+                  variant="tonal"
+                  density="compact"
+                  class="mt-2"
+                >
+                  {{ records[file.id].error }}
+                </v-alert>
+                <p v-else-if="!othersOf(file).length" class="text-medium-emphasis mt-2 mb-0">
+                  This record holds only the recording.
+                </p>
+                <div v-else class="mt-1">
+                  <div v-for="recordFile in othersOf(file)" :key="recordFile.name" class="o-row">
+                    <a
+                      :href="`${records[file.id].record}/preview/${encodeURIComponent(recordFile.name)}`"
+                      target="_blank"
+                      rel="noopener"
+                      title="Preview on the repository"
+                      >{{ recordFile.name }}</a
+                    >
+                    <small>{{ formatSize(recordFile.size) }}</small>
                     <v-btn
-                      v-if="signedIn"
                       color="teal-darken-2"
                       variant="tonal"
-                      size="small"
-                      prepend-icon="mdi-folder-zip-outline"
-                      :loading="downloading['record:' + file.id]"
-                      :disabled="downloading['record:' + file.id]"
-                      title="Download every file of this record in one zip"
-                      @click="downloadRecord(file)"
+                      class="ms-auto"
+                      size="x-small"
+                      prepend-icon="mdi-download"
+                      :href="recordFile.url"
+                      :title="`Download ${recordFile.name}`"
                     >
-                      Download all (zip)
+                      Download
                     </v-btn>
                   </div>
-                  <v-progress-linear
-                    v-if="!records[file.id] || records[file.id].loading"
-                    indeterminate
-                    class="my-2"
-                  />
-                  <v-alert
-                    v-else-if="records[file.id]?.error"
-                    type="warning"
-                    variant="tonal"
-                    density="compact"
-                    class="mt-2"
-                  >
-                    {{ records[file.id].error }}
-                  </v-alert>
-                  <p v-else-if="!othersOf(file).length" class="text-medium-emphasis mt-2 mb-0">
-                    This record holds only the recording.
-                  </p>
-                  <div v-else class="mt-1">
-                    <div v-for="recordFile in othersOf(file)" :key="recordFile.name" class="o-row">
-                      <a
-                        :href="`${records[file.id].record}/preview/${encodeURIComponent(recordFile.name)}`"
-                        target="_blank"
-                        rel="noopener"
-                        title="Preview on the repository"
-                        >{{ recordFile.name }}</a
-                      >
-                      <small>{{ formatSize(recordFile.size) }}</small>
-                      <v-btn
-                        color="teal-darken-2"
-                        variant="tonal"
-                        class="ms-auto"
-                        size="x-small"
-                        prepend-icon="mdi-download"
-                        :href="recordFile.url"
-                        :title="`Download ${recordFile.name}`"
-                      >
-                        Download
-                      </v-btn>
-                    </div>
-                  </div>
-                </template>
-                <div v-if="file.spectrogram_url || file.plot_url" class="images mt-3">
-                  <figure v-if="file.spectrogram_url" class="o-image">
-                    <a :href="file.spectrogram_url" target="_blank" title="Open full size">
-                      <img :src="file.spectrogram_url" :alt="`Spectrogram of ${file.name}`" />
-                    </a>
-                    <figcaption>Spectrogram</figcaption>
-                  </figure>
-                  <figure v-if="file.plot_url" class="o-image">
-                    <a :href="file.plot_url" target="_blank" title="Open full size">
-                      <img :src="file.plot_url" :alt="`Plot of ${file.name}`" />
-                    </a>
-                    <figcaption>Analysis</figcaption>
-                  </figure>
                 </div>
+              </template>
+              <div v-if="file.spectrogram_url || file.plot_url" class="images mt-3">
+                <figure v-if="file.spectrogram_url" class="o-image">
+                  <a :href="file.spectrogram_url" target="_blank" title="Open full size">
+                    <img :src="file.spectrogram_url" :alt="`Spectrogram of ${file.name}`" />
+                  </a>
+                  <figcaption>Spectrogram</figcaption>
+                </figure>
+                <figure v-if="file.plot_url" class="o-image">
+                  <a :href="file.plot_url" target="_blank" title="Open full size">
+                    <img :src="file.plot_url" :alt="`Plot of ${file.name}`" />
+                  </a>
+                  <figcaption>Analysis</figcaption>
+                </figure>
               </div>
-            </article>
-            <p v-if="!matching.length" class="text-medium-emphasis">No file matches.</p>
-          </section>
-        </div>
-
-        <aside class="o-side">
-          <section class="o-card">
-            <h2 class="o-card__title">
-              <v-icon size="18">mdi-share-variant</v-icon> Cite and share
-            </h2>
-            <div v-if="dataset.doi" class="o-row">
-              <a :href="doiLink(dataset.doi)" target="_blank" rel="noopener"
-                >DOI {{ dataset.doi }}</a
-              >
-              <v-btn
-                size="x-small"
-                variant="text"
-                icon="mdi-content-copy"
-                title="Copy the DOI"
-                @click="copy('DOI', dataset.doi!)"
-              />
             </div>
-            <div class="o-row">
-              <span>Link to this page</span>
-              <v-btn
-                size="x-small"
-                variant="text"
-                icon="mdi-content-copy"
-                title="Copy the link"
-                @click="copy('Link', pageUrl)"
-              />
-            </div>
-          </section>
-        </aside>
+          </article>
+          <p v-if="!matching.length" class="text-medium-emphasis">No file matches.</p>
+        </section>
       </div>
     </v-container>
     <v-snackbar v-model="notice.shown" :color="notice.color" timeout="7000">{{
