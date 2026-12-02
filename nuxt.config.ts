@@ -2,6 +2,10 @@ import vuetify from 'vite-plugin-vuetify';
 import pkg from './package.json';
 
 export default defineNuxtConfig({
+  // Any value of DEBUG (even "false") turns on the debug mode, which adds timing code to the
+  // server. With Nitro 2.14 that code breaks the production server (vue/timing.js not found).
+  debug: false,
+  nitro: { debug: false, timing: false },
   devtools: { enabled: true },
   css: ['vuetify/lib/styles/main.sass', '@mdi/font/css/materialdesignicons.min.css'],
   build: {
