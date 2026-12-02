@@ -12,6 +12,7 @@ import HardwareListContent from '@/components/HardwareListContent.vue';
 import EmailVisibility from '@/components/EmailVisibility.vue';
 import PasswordChange from '@/components/PasswordChange.vue';
 import LogoutEverywhere from '@/components/LogoutEverywhere.vue';
+import TwoFactorSettings from '@/components/TwoFactorSettings.vue';
 import ChangeEmail from '@/components/ChangeEmail.vue';
 import UnlinkOrcid from '@/components/UnlinkOrcid.vue';
 import AccountStats from '@/components/AccountStats.vue';
@@ -611,6 +612,9 @@ watch(
 
               <h2 class="section-title mt-8">Password</h2>
               <PasswordChange />
+
+              <h2 class="section-title mt-8">Two-factor authentication</h2>
+              <TwoFactorSettings />
 
               <h2 class="section-title mt-8">Sessions</h2>
               <LogoutEverywhere />
