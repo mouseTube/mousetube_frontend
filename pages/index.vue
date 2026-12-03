@@ -11,7 +11,7 @@ Code under GPL v3.0 licence
 ////////////////////////////////
 // IMPORT
 ////////////////////////////////
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onBeforeUnmount } from 'vue';
 import axios from 'axios';
 
 useSeoMeta({
@@ -83,6 +83,23 @@ const getNumberOfFiles = () => {
     });
 };
 
+// the four principles appear one after the other, the first time they come into view
+const fairList = ref(null);
+const fairShown = ref(false);
+let fairObserver;
+const watchFair = () => {
+  fairObserver = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      fairShown.value = true;
+      fairObserver.disconnect();
+    },
+    { threshold: 0.6 }
+  );
+  fairObserver.observe(fairList.value);
+};
+onBeforeUnmount(() => fairObserver?.disconnect());
+
 // from the head of the page down to "What is MouseTube?"
 const goToAbout = () => {
   const title = document.getElementById('about');
@@ -93,6 +110,7 @@ const goToAbout = () => {
 
 onMounted(() => {
   getNumberOfFiles();
+  watchFair();
 });
 </script>
 
@@ -243,8 +261,17 @@ onMounted(() => {
               >Wilkinson et al., 2016</nuxt-link
             >).
           </p>
-          <ul class="fair mt-4" aria-label="The FAIR principles">
-            <li v-for="p in fair" :key="p.name">
+          <ul
+            ref="fairList"
+            class="fair mt-4"
+            :class="fairShown ? 'fair--shown' : 'fair--waiting'"
+            aria-label="The FAIR principles"
+          >
+            <li
+              v-for="(p, i) in fair"
+              :key="p.name"
+              :style="{ animationDelay: `${400 + i * 180}ms` }"
+            >
               <span class="fair-letter" aria-hidden="true">{{ p.name[0] }}</span>
               <div>
                 <strong>{{ p.name }}</strong>
@@ -561,6 +588,30 @@ a:hover {
   gap: 14px;
   align-items: flex-start;
 }
+/* before they are seen */
+.fair--waiting li {
+  opacity: 0;
+}
+/* an animation, not a transition: it also plays when the section is on screen as the page loads
+   (a reload that keeps the place). It starts after a short wait, one block after the other */
+.fair--shown li {
+  animation: fair-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes fair-in {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fair--waiting li {
+    opacity: 1;
+  }
+  .fair--shown li {
+    animation: none;
+  }
+}
+
 .fair-letter {
   flex: 0 0 44px;
   height: 44px;
