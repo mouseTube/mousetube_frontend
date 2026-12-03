@@ -62,7 +62,7 @@ onMounted(async () => {
 <template>
   <v-main class="w-100">
     <v-container fluid>
-      <v-card variant="flat" class="mx-auto" max-width="1000">
+      <v-card variant="flat" class="mx-auto pb-8" max-width="1000">
         <div class="d-flex align-center justify-space-between flex-wrap ga-2 mt-1 mb-4">
           <v-btn to="/news" variant="text" prepend-icon="mdi-arrow-left" class="ms-n3">
             All news

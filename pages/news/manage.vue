@@ -110,7 +110,7 @@ onMounted(async () => {
 <template>
   <v-main class="w-100">
     <v-container>
-      <v-card variant="flat" class="mx-auto" max-width="900">
+      <v-card variant="flat" class="mx-auto pb-8" max-width="900">
         <div class="d-flex align-center justify-space-between flex-wrap ga-3">
           <div>
             <span class="text-overline">Admin</span>
