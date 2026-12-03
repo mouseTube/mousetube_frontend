@@ -6,6 +6,7 @@ const PAGES = [
   '/software',
   '/hardware',
   '/repositories',
+  '/news',
   '/team',
 ];
 // the kinds the API lists, and the page of each in the website

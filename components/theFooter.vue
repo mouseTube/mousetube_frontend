@@ -7,7 +7,7 @@ PHENOMIN, CNRS UMR7104, INSERM U964, Université de Strasbourg
 Code under GPL v3.0 licence
 -->
 <script setup>
-import { AudioLines, MonitorCog, Mic, Warehouse, Database, Users } from '@lucide/vue';
+import { AudioLines, MonitorCog, Mic, Warehouse, Database, Users, Newspaper } from '@lucide/vue';
 import { onMounted, ref } from 'vue';
 import axios from 'axios';
 import { useAuth } from '@/composables/useAuth';
@@ -52,6 +52,7 @@ const explore = [
   { to: '/software', label: 'Software', icon: MonitorCog },
   { to: '/hardware', label: 'Hardware', icon: Mic },
   { to: '/repositories', label: 'Repositories', icon: Warehouse },
+  { to: '/news', label: 'News', icon: Newspaper },
   { to: '/team', label: 'Team', icon: Users },
 ];
 </script>
