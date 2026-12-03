@@ -17,6 +17,7 @@ import {
   User,
   Plus,
   LogOut,
+  Newspaper,
 } from '@lucide/vue';
 import { ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
@@ -42,6 +43,7 @@ const links = [
   { to: '/hardware', label: 'Hardware', icon: Mic },
   { to: '/repositories', label: 'Repositories', icon: Warehouse },
   { to: '/dataset', label: 'Dataset', icon: Database },
+  { to: '/news', label: 'News', icon: Newspaper },
   { to: '/team', label: 'Team', icon: Users },
 ];
 
@@ -229,6 +231,15 @@ function refreshPage() {
                 <span v-if="reviewCount" class="add-count">{{ reviewCount }}</span>
               </nuxt-link>
               <nuxt-link
+                v-if="isStaff"
+                to="/news/manage"
+                class="add-foot"
+                @click="isMenuOpen = false"
+              >
+                <v-icon size="16">mdi-newspaper-variant-outline</v-icon>
+                Manage the news
+              </nuxt-link>
+              <nuxt-link
                 to="/account/details?tab=vocalizations"
                 class="add-foot"
                 @click="isMenuOpen = false"
@@ -347,6 +358,13 @@ function refreshPage() {
               <v-icon size="20" class="me-3">mdi-folder-open-outline</v-icon>
             </template>
             <v-list-item-title class="text-wrap">Pick up one of my drafts</v-list-item-title>
+          </v-list-item>
+
+          <v-list-item v-if="isStaff" to="/news/manage" @click="drawer = false">
+            <template #prepend>
+              <v-icon size="20" class="me-3">mdi-newspaper-variant-outline</v-icon>
+            </template>
+            <v-list-item-title class="text-wrap">Manage the news</v-list-item-title>
           </v-list-item>
 
           <v-list-item v-if="isStaff" to="/review" @click="drawer = false">

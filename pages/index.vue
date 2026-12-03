@@ -60,7 +60,12 @@ const tiles = [
     text: 'Where the files are stored and how to reach them.',
   },
 ];
-const fair = ['Findable', 'Accessible', 'Interoperable', 'Reusable'];
+const fair = [
+  { name: 'Findable', text: 'Described with their metadata, and cited with a DOI.' },
+  { name: 'Accessible', text: 'Open to everyone, with the files in public repositories.' },
+  { name: 'Interoperable', text: 'Common terms taken from ontologies.' },
+  { name: 'Reusable', text: 'With the protocol and the context of each recording.' },
+];
 
 ////////////////////////////////
 // METHODS
@@ -76,6 +81,14 @@ const getNumberOfFiles = () => {
       //eslint-disable-next-line no-console
       console.error(JSON.stringify(error));
     });
+};
+
+// from the head of the page down to "What is MouseTube?"
+const goToAbout = () => {
+  const title = document.getElementById('about');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  title.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+  title.focus({ preventScroll: true }); // the keyboard goes on from there
 };
 
 onMounted(() => {
@@ -102,20 +115,28 @@ onMounted(() => {
               MouseTube is an open database of raw recordings, with the protocols, animals and
               equipment behind each of them.
             </p>
-            <nuxt-link to="/vocalizations" class="stat mt-6" aria-live="polite">
-              <div class="soundwaves" aria-hidden="true">
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
-              </div>
-              <span v-if="dataLoaded">
-                <strong>{{ numberOfFiles }}</strong> vocalization files available
-              </span>
-              <v-progress-circular v-else color="primary" size="16" width="2" indeterminate />
-            </nuxt-link>
+            <div class="d-flex flex-wrap align-center ga-5 mt-6">
+              <nuxt-link to="/vocalizations" class="stat" aria-live="polite">
+                <div class="soundwaves" aria-hidden="true">
+                  <div></div>
+                  <div></div>
+                  <div></div>
+                  <div></div>
+                  <div></div>
+                  <div></div>
+                </div>
+                <span v-if="dataLoaded">
+                  <strong>{{ numberOfFiles }}</strong> vocalization files available
+                </span>
+                <v-progress-circular v-else color="primary" size="16" width="2" indeterminate />
+              </nuxt-link>
+              <a href="#about" class="about-link" @click.prevent="goToAbout">
+                What is MouseTube?
+                <span class="about-arrow" aria-hidden="true">
+                  <v-icon size="18">mdi-arrow-down</v-icon>
+                </span>
+              </a>
+            </div>
           </v-col>
           <v-col cols="12" md="5" class="d-flex justify-center">
             <div class="hero-waves">
@@ -149,51 +170,22 @@ onMounted(() => {
         </v-col>
       </v-row>
 
-      <!-- What's new -->
-      <v-card class="news mt-8" variant="flat" rounded="xl">
-        <v-card-text class="d-flex flex-column flex-md-row ga-4 pa-6">
-          <v-avatar color="grey-darken-3" size="52"
-            ><v-icon size="28">mdi-newspaper-variant-outline</v-icon></v-avatar
-          >
-          <div>
-            <div class="text-h6 font-weight-bold mb-3">What’s new?</div>
-            <div class="news-item">
-              <div class="news-date">09/10/2026</div>
-              <p class="mb-0 text-body-1">
-                A publication in The Biologist, the magazine from the Royal Society of Biology
-                (RSB), presents the original framework of MouseTube and its perspectives. Read how
-                mouseTube integrates into the scientific landscape
-                <nuxt-link
-                  href="https://biologist.rsb.org.uk/can_you_squeak_up_please.html"
-                  target="_blank"
-                  >here</nuxt-link
-                >.
-              </p>
-            </div>
-            <div class="news-item">
-              <div class="news-date">10/06/2026</div>
-              <p class="mb-0 text-body-1">
-                Two datasets were added: one with mouse vocalisation recordings and one with rat
-                vocalisation recordings. These recordings are manually annotated by two experts and
-                automatically analysed by six algorithms with basic settings (DeepSqueak, Avisoft
-                SASLab Pro, Sonotrack, LMT USV Toolbox, UsvSeg, RatRec). Annotations and
-                segmentations are available for benchmarking or to challenge your own application.
-              </p>
-            </div>
-          </div>
-        </v-card-text>
-      </v-card>
+      <home-news class="mt-8" />
 
       <!-- About -->
       <v-row class="mt-6">
-        <v-col cols="12" md="4">
-          <h2 class="text-h5 font-weight-bold d-flex align-center">
+        <v-col cols="12">
+          <h2
+            id="about"
+            tabindex="-1"
+            class="about-title text-h5 font-weight-bold d-flex align-center"
+          >
             <v-icon class="me-2">mdi-rodent</v-icon>
             What is MouseTube?
           </h2>
           <div class="accent mt-3"></div>
         </v-col>
-        <v-col cols="12" md="8">
+        <v-col cols="12">
           <p class="prose">
             Rodents communicate with each other through their various sensory modalities: olfaction
             (scent marking, glands), vision (postures), touch (contacts) and hearing
@@ -251,9 +243,15 @@ onMounted(() => {
               >Wilkinson et al., 2016</nuxt-link
             >).
           </p>
-          <div class="d-flex flex-wrap ga-2 mt-2">
-            <v-chip v-for="p in fair" :key="p" variant="tonal">{{ p }}</v-chip>
-          </div>
+          <ul class="fair mt-4" aria-label="The FAIR principles">
+            <li v-for="p in fair" :key="p.name">
+              <span class="fair-letter" aria-hidden="true">{{ p.name[0] }}</span>
+              <div>
+                <strong>{{ p.name }}</strong>
+                <p>{{ p.text }}</p>
+              </div>
+            </li>
+          </ul>
         </v-col>
       </v-row>
     </v-container>
@@ -502,32 +500,85 @@ a:hover {
   border-color: #222;
 }
 
-.news {
-  background: #f6f6f6;
-  border: 1px solid #e4e4e4;
+/* a light link next to the counter: the words, and an arrow in a ring that goes down */
+.about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #222;
+  font-weight: 600;
+  text-decoration: none;
 }
-
-.news-item + .news-item {
-  margin-top: 16px;
+.about-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid rgb(var(--v-theme-primary));
+  border-radius: 50%;
+  color: rgb(var(--v-theme-primary));
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
 }
-
-.news-date {
-  margin-bottom: 2px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #666;
+.about-link:hover .about-arrow,
+.about-link:focus-visible .about-arrow {
+  background: rgb(var(--v-theme-primary));
+  color: #fff;
+  transform: translateY(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-arrow {
+    transition: none;
+  }
+}
+.about-title {
+  scroll-margin-top: 80px; /* below the top bar */
+}
+.about-title:focus {
+  outline: none;
 }
 
 .accent {
   width: 56px;
   height: 4px;
   border-radius: 4px;
-  background: #222;
+  background: rgb(var(--v-theme-primary));
+}
+
+/* the four FAIR principles, in a row under the text */
+.fair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  padding: 0;
+  list-style: none;
+}
+.fair li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.fair-letter {
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgb(var(--v-theme-primary));
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 44px;
+  text-align: center;
+}
+.fair p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #555;
 }
 
 .prose {
-  max-width: 46rem;
   margin-bottom: 1rem;
   font-size: 1rem;
   line-height: 1.75;

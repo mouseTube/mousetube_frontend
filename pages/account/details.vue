@@ -342,7 +342,7 @@ watch(
               </div>
             </div>
             <div class="d-flex align-center ga-2">
-              <!-- administrators only: what waits for their decision, and the check of the links -->
+              <!-- administrators only: what waits for their decision, the links and the news -->
               <v-btn
                 v-if="isStaff"
                 to="/review"
@@ -363,6 +363,16 @@ watch(
                 prepend-icon="mdi-link-variant"
               >
                 Check links
+              </v-btn>
+              <v-btn
+                v-if="isStaff"
+                to="/news/manage"
+                color="primary"
+                variant="flat"
+                size="small"
+                prepend-icon="mdi-newspaper-variant-outline"
+              >
+                News
               </v-btn>
               <v-chip
                 v-if="userProfile?.orcid"
