@@ -11,6 +11,8 @@ interface News {
   title: string;
   text: string;
   link: string;
+  image?: string | null;
+  image_alt?: string;
 }
 
 useSeoMeta({
@@ -78,7 +80,7 @@ onMounted(load);
         <p v-else-if="!items.length">No news yet.</p>
         <template v-else>
           <v-card v-for="item in items" :key="item.id" class="list-card border-sm pa-5">
-            <news-item :news="item" heading="h2" />
+            <news-item :news="item" heading="h2" with-image />
           </v-card>
         </template>
 

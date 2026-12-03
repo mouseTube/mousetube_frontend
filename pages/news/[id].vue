@@ -11,6 +11,8 @@ interface News {
   title: string;
   text: string;
   link: string;
+  image?: string | null;
+  image_alt?: string;
   is_published: boolean;
 }
 

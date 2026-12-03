@@ -7,3 +7,6 @@ export const useApiBaseUrl = () => {
 
   return url;
 };
+
+// where the API serves a file of /media/
+export const useMediaUrl = (path: string) => useApiBaseUrl().replace(/\/api\/?$/, '') + path;
