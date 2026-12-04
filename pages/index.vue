@@ -83,7 +83,8 @@ const getNumberOfFiles = () => {
     });
 };
 
-// the four principles appear one after the other, the first time they come into view
+// the four principles appear one after the other, the first time they come into view. Watched only
+// once the news above are there: before, a tall screen shows them for an instant.
 const fairList = ref(null);
 const fairShown = ref(false);
 let fairObserver;
@@ -110,7 +111,6 @@ const goToAbout = () => {
 
 onMounted(() => {
   getNumberOfFiles();
-  watchFair();
 });
 </script>
 
@@ -188,7 +188,7 @@ onMounted(() => {
         </v-col>
       </v-row>
 
-      <home-news class="mt-8" />
+      <home-news class="mt-8" @loaded="watchFair" />
 
       <!-- About -->
       <v-row class="mt-6">

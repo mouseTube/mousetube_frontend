@@ -16,16 +16,20 @@ const apiBaseUrl = useApiBaseUrl();
 const news = ref<News[]>([]);
 const display = ref('carousel');
 const slide = ref(0); // the news shown by the carousel
+// `loaded`: the block has its final height, what is below it no longer moves
+const emit = defineEmits<(e: 'loaded') => void>();
 
 onMounted(async () => {
   try {
-    const { data } = await axios.get(`${apiBaseUrl}/news/home/`);
+    const { data } = await axios.get(`${apiBaseUrl}/news/home/`, { timeout: 5000 });
     display.value = data.display;
     news.value = data.news;
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('error while loading the news :', error);
   }
+  await nextTick();
+  emit('loaded');
 });
 </script>
 
