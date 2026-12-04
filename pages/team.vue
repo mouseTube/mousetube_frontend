@@ -126,13 +126,10 @@ watch(
                       >, Fr)
                     </v-list-item>
                     <v-list-item
-                      ><strong>Nicolas Torquet</strong> (Research and Development pole -
-                      <nuxt-link to="http://www.ics-mci.fr/en/" target="_blank">PHEN-ICS</nuxt-link>
-                      -
-                      <nuxt-link to="https://www.igbmc.fr/" target="_blank"
-                        >CNRS UMR 7104 - Institut de Génétique et de Biologie Moléculaire et
-                        Cellulaire: IGBMC</nuxt-link
-                      >, Fr)
+                      ><strong>Nicolas Torquet</strong> (Neuro-Ethology Research and Development
+                      team,
+                      <nuxt-link to="https://phen-ics.cnrs.fr/" target="_blank">PHEN-ICS</nuxt-link>
+                      - CNRS UAR 2062, Fr)
                     </v-list-item>
                     <v-list-item
                       ><strong>Emma Cahill</strong> (PhD - lecturer at
@@ -147,7 +144,7 @@ watch(
                     <v-list-item
                       ><strong>Laurent Bouri</strong> (Web developer - Research and Development pole
                       -
-                      <nuxt-link to="http://www.ics-mci.fr/en/" target="_blank">PHEN-ICS</nuxt-link>
+                      <nuxt-link to="https://phen-ics.cnrs.fr/" target="_blank">PHEN-ICS</nuxt-link>
                       -
                       <nuxt-link to="https://www.igbmc.fr/" target="_blank"
                         >CNRS UMR 7104 - Institut de Génétique et de Biologie Moléculaire et
