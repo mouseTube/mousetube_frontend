@@ -153,4 +153,13 @@ onBeforeUnmount(() => clearTimeout(timer));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.link-cell a {
+  color: #222;
+  text-decoration: underline;
+  text-decoration-color: #bbb;
+  text-underline-offset: 3px;
+}
+.link-cell a:hover {
+  text-decoration-color: #c62828;
+}
 </style>

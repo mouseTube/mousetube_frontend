@@ -119,8 +119,8 @@ onMounted(async () => {
           <v-btn color="primary" prepend-icon="mdi-plus" @click="write()">Add a news</v-btn>
         </div>
         <p class="text-medium-emphasis mt-2">
-          Published news are on the <nuxt-link to="/news">News page</nuxt-link>, and the most recent
-          ones on the home page. A draft is only seen here.
+          Published news are on the <nuxt-link to="/news" class="news-link">News page</nuxt-link>,
+          and the most recent ones on the home page. A draft is only seen here.
         </p>
 
         <v-card v-if="!loading && !failed" color="grey-lighten-4" class="pa-4 mt-4">
@@ -231,5 +231,12 @@ onMounted(async () => {
 }
 .news-link {
   overflow-wrap: anywhere;
+  color: #222;
+  text-decoration: underline;
+  text-decoration-color: #bbb;
+  text-underline-offset: 3px;
+}
+.news-link:hover {
+  text-decoration-color: #c62828;
 }
 </style>
