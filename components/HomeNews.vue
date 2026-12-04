@@ -16,6 +16,7 @@ const apiBaseUrl = useApiBaseUrl();
 const news = ref<News[]>([]);
 const display = ref('carousel');
 const slide = ref(0); // the news shown by the carousel
+const loading = ref(true); // a placeholder holds the place of the news meanwhile
 // `loaded`: the block has its final height, what is below it no longer moves
 const emit = defineEmits<(e: 'loaded') => void>();
 
@@ -28,6 +29,7 @@ onMounted(async () => {
     // eslint-disable-next-line no-console
     console.error('error while loading the news :', error);
   }
+  loading.value = false;
   await nextTick();
   emit('loaded');
 });
@@ -35,7 +37,7 @@ onMounted(async () => {
 
 <template>
   <!-- no band behind them: the white cards stand out on the page -->
-  <section v-if="news.length" aria-labelledby="news-title">
+  <section v-if="loading || news.length" aria-labelledby="news-title" :aria-busy="loading">
     <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-3">
       <h2 id="news-title" class="text-h5 font-weight-bold d-flex align-center">
         <v-icon class="me-2">mdi-newspaper-variant-outline</v-icon>
@@ -44,7 +46,15 @@ onMounted(async () => {
       <v-btn to="/news" variant="text" size="small" append-icon="mdi-arrow-right">All news</v-btn>
     </div>
 
-    <v-row v-if="display === 'cards'" dense>
+    <!-- the shape of the carousel, the default display: one card and the arrows -->
+    <template v-if="loading">
+      <div class="news-card news-skeleton">
+        <v-skeleton-loader type="heading, paragraph" loading-text="Loading the news" />
+      </div>
+      <div class="news-skeleton-arrows mt-3" />
+    </template>
+
+    <v-row v-else-if="display === 'cards'" dense>
       <v-col v-for="item in news" :key="item.id" cols="12" sm="6" md="4">
         <article class="news-card h-100">
           <news-item :news="item" />
@@ -96,5 +106,16 @@ onMounted(async () => {
   border-left: 5px solid rgb(var(--v-theme-primary));
   border-radius: 16px;
   background: #fff;
+}
+.news-skeleton {
+  min-height: 210px; /* about the height of a news of the carousel */
+}
+.news-skeleton-arrows {
+  height: 40px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .news-skeleton :deep(.v-skeleton-loader__bone::after) {
+    animation: none;
+  }
 }
 </style>
