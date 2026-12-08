@@ -13,6 +13,7 @@ Code under GPL v3.0 licence
 ////////////////////////////////
 import { ref, onMounted, onBeforeUnmount } from 'vue';
 import axios from 'axios';
+import { christmas } from '@/composables/useChristmas';
 
 useSeoMeta({
   title: 'Mouse ultrasonic vocalizations',
@@ -166,6 +167,7 @@ onMounted(() => {
                 aria-hidden="true"
               ></span>
               <img src="/logo_mousetube_big.png" alt="MouseTube logo" class="hero-logo" />
+              <SantaHat v-if="christmas" class="hero-hat" />
             </div>
           </v-col>
         </v-row>
@@ -376,6 +378,17 @@ a:hover {
   width: 100%;
   max-width: 380px;
   height: auto;
+}
+
+/* Christmas: on the head of the mouse of the logo, leaning back until it rests on its back */
+.hero-hat {
+  position: absolute;
+  z-index: 2;
+  left: 86.2%;
+  top: 29.6%;
+  width: 13%;
+  transform: rotate(37deg);
+  transform-origin: 16% 81%; /* the front end stays on the head */
 }
 
 /* rings that spread from the mouth of the megaphone, towards the left where the logo has its

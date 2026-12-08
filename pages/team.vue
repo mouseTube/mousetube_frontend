@@ -433,7 +433,8 @@ watch(
                   <p>
                     MouseTube does not use any tracking or analytics cookies. Only the cookies
                     needed for signing in to the administration and to ORCID are used, and your
-                    sign-in tokens are kept in the storage of your browser until you sign out.
+                    sign-in tokens are kept in the storage of your browser until you sign out. If
+                    you turn off the Christmas theme, this choice is kept there too.
                   </p>
                 </v-card-text>
               </v-card>

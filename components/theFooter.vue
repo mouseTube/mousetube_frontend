@@ -11,6 +11,7 @@ import { AudioLines, MonitorCog, Mic, Warehouse, Database, Users, Newspaper } fr
 import { onMounted, ref } from 'vue';
 import axios from 'axios';
 import { useAuth } from '@/composables/useAuth';
+import { christmasWanted, inChristmasSeason } from '@/composables/useChristmas';
 
 const { currentUser } = useAuth();
 // the API documentation is served by the API itself, next to /api
@@ -174,6 +175,17 @@ const explore = [
           <nuxt-link to="/team#legal" class="nuxt-link">
             <v-icon size="16" class="me-1">mdi-gavel</v-icon>Legal notice
           </nuxt-link>
+          <!-- for the visitors without account, who have no preferences page -->
+          <button
+            v-if="inChristmasSeason"
+            type="button"
+            class="nuxt-link"
+            :aria-pressed="christmasWanted"
+            @click="christmasWanted = !christmasWanted"
+          >
+            <v-icon size="16" class="me-1">mdi-snowflake</v-icon>Christmas theme:
+            {{ christmasWanted ? 'on' : 'off' }}
+          </button>
         </nav>
       </div>
     </v-container>

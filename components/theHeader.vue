@@ -22,6 +22,7 @@ import {
 import { ref, watch } from 'vue';
 import { useDisplay } from 'vuetify';
 import { useAuth, isStaff } from '@/composables/useAuth';
+import { christmas } from '@/composables/useChristmas';
 import axios from 'axios';
 import { useRouter } from 'vue-router';
 import SoftwareModal from '@/components/modals/SoftwareModal.vue';
@@ -138,6 +139,7 @@ function refreshPage() {
 
 <template>
   <v-app-bar role="navigation" color="#0d0d0d" height="56" dense flat>
+    <div v-if="christmas" class="header-snow" aria-hidden="true"></div>
     <v-row no-gutters align="center" class="header-inner w-100 flex-nowrap">
       <!-- Burger -->
       <v-col cols="auto" v-if="smAndDown">
@@ -154,6 +156,9 @@ function refreshPage() {
           <span class="logo-img logo-badge" role="img" aria-label="MouseTube">
             <img src="/logo_mousetube_carre.png" alt="" class="logo-layer logo-megaphone" />
             <img src="/logo_mousetube_carre.png" alt="" class="logo-layer logo-mouse" />
+            <span v-if="christmas" class="logo-layer logo-mouse-hat">
+              <SantaHat class="logo-hat" />
+            </span>
           </span>
           <span class="ml-2 site-title">Mouse<span class="site-title-tube">Tube</span></span>
         </nuxt-link>
@@ -482,10 +487,52 @@ function refreshPage() {
   clip-path: polygon(0 0, 63% 0, 63% 56%, 52% 62%, 50% 80%, 0 80%);
   transform-origin: 55% 60%;
 }
+.logo-mouse-hat {
+  transform-origin: 75% 90%; /* as the mouse */
+}
 .logo-mouse {
   clip-path: polygon(63% 0, 100% 0, 100% 100%, 40% 100%, 40% 80%, 50% 80%, 52% 62%, 63% 56%);
   transform-origin: 75% 90%;
 }
+/* Christmas: the hat on the head of the mouse, and snow in the top bar */
+/* on top of the head, leaning back until it rests on the back */
+.logo-hat {
+  position: absolute;
+  left: 73.6%;
+  top: 23.2%;
+  width: 28%;
+  transform: rotate(37deg);
+  transform-origin: 16% 81%; /* the front end stays on the head */
+}
+.header-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 24px 10px, rgba(255, 255, 255, 0.8) 1.5px, transparent 2px),
+    radial-gradient(circle at 110px 38px, rgba(255, 255, 255, 0.5) 1px, transparent 1.5px),
+    radial-gradient(circle at 61px 50px, rgba(255, 255, 255, 0.65) 2px, transparent 2.5px),
+    radial-gradient(circle at 193px 22px, rgba(255, 255, 255, 0.4) 1.5px, transparent 2px);
+  background-size:
+    170px 56px,
+    230px 56px,
+    310px 56px,
+    370px 56px;
+  background-repeat: repeat; /* Vuetify turns the repeat off everywhere */
+  animation: header-snow 5s linear infinite;
+}
+@keyframes header-snow {
+  to {
+    background-position: 0 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-snow {
+    animation: none;
+  }
+}
+
 /* rings that spread from the logo, like a sound */
 .logo-badge::before,
 .logo-badge::after {
@@ -501,7 +548,8 @@ function refreshPage() {
 .nuxt-link:hover .logo-megaphone {
   animation: megaphone-shake 0.7s ease-in-out infinite;
 }
-.nuxt-link:hover .logo-mouse {
+.nuxt-link:hover .logo-mouse,
+.nuxt-link:hover .logo-mouse-hat {
   animation: mouse-squeak 0.7s ease-in-out infinite;
 }
 .nuxt-link:hover .logo-badge::before {
@@ -563,6 +611,7 @@ function refreshPage() {
 @media (prefers-reduced-motion: reduce) {
   .nuxt-link:hover .logo-megaphone,
   .nuxt-link:hover .logo-mouse,
+  .nuxt-link:hover .logo-mouse-hat,
   .nuxt-link:hover .logo-badge::before,
   .nuxt-link:hover .logo-badge::after {
     animation: none;

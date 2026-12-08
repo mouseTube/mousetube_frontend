@@ -5,6 +5,7 @@ import OrcidIcon from '@/components/OrcidIcon.vue';
 ////////////////////////////
 import { ref, onMounted, watch, computed } from 'vue';
 import { useAuth, isStaff } from '@/composables/useAuth';
+import { christmasWanted, inChristmasSeason } from '@/composables/useChristmas';
 import axios from 'axios';
 import { useRoute, useRouter } from 'vue-router';
 import SoftwareListContent from '@/components/SoftwareListContent.vue';
@@ -612,6 +613,20 @@ watch(
                 <v-btn value="cards" prepend-icon="mdi-view-agenda-outline">Cards</v-btn>
                 <v-btn value="table" prepend-icon="mdi-table">Table</v-btn>
               </v-btn-toggle>
+
+              <template v-if="inChristmasSeason">
+                <h2 class="section-title mt-8">Appearance</h2>
+                <v-switch
+                  v-model="christmasWanted"
+                  color="primary"
+                  density="compact"
+                  hide-details
+                  label="Christmas theme"
+                />
+                <p class="text-caption text-medium-emphasis mb-0 ml-12">
+                  Snow and a Santa hat, from 1 December to 6 January. Kept in this browser.
+                </p>
+              </template>
 
               <v-divider class="my-6" />
               <h2 class="section-title">Privacy</h2>
