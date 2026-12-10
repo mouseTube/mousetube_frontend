@@ -26,6 +26,8 @@ const usernameRule = (v) =>
 // Personal providers (gmail, outlook...) are refused. The list comes from the API, which
 // enforces the same rule on its side; this only gives instant feedback.
 const personalDomains = ref(new Set());
+// false when the server cannot send e-mails: no account can be requested for now
+const registrationOpen = ref(true);
 const institutionalOnly = ref(false);
 const isPersonalEmail = (email) => {
   const parts = email.split('@').pop().trim().toLowerCase().split('.');
@@ -165,6 +167,7 @@ onMounted(async () => {
     const res = await axios.get(`${apiBaseUrl}/personal-email-domains/`);
     personalDomains.value = new Set(res.data.domains);
     institutionalOnly.value = res.data.enforced;
+    registrationOpen.value = res.data.registration_open !== false;
   } catch {
     // the API still refuses personal addresses when the form is submitted
   }
@@ -195,7 +198,7 @@ onMounted(async () => {
       />
 
       <h1 class="text-h5 font-weight-medium mb-1">Create your mouseTube account</h1>
-      <p class="text-body-2 mb-4" style="color: #666">
+      <p v-if="registrationOpen" class="text-body-2 mb-4" style="color: #666">
         {{
           registered
             ? 'One more step: confirm your email address.'
@@ -205,6 +208,7 @@ onMounted(async () => {
 
       <!-- Progress: what happens and what is next -->
       <v-stepper
+        v-if="registrationOpen"
         :model-value="step"
         flat
         hide-actions
@@ -225,8 +229,19 @@ onMounted(async () => {
         class="pa-6"
         style="border-radius: 20px; max-width: 480px; width: 100%; box-shadow: 0 4px 16px #00000015"
       >
+        <v-alert v-if="!registrationOpen" type="info" variant="tonal" role="status">
+          <strong>Registrations are not open yet.</strong> To ask for an account, write to
+          <a
+            class="text-primary"
+            href="mailto:mousetube@igbmc.fr?subject=mouseTube%20account%20request"
+            >mousetube@igbmc.fr</a
+          >
+          from your institutional address. If you already have an account,
+          <nuxt-link class="text-primary" to="/account/login">log in</nuxt-link>.
+        </v-alert>
+
         <!-- ============ Step 2: request sent ============ -->
-        <div v-if="registered" aria-live="polite">
+        <div v-else-if="registered" aria-live="polite">
           <div class="text-center">
             <v-icon size="56" color="primary">mdi-email-check-outline</v-icon>
             <h2 class="text-h6 mt-2 mb-1">Check your inbox</h2>
