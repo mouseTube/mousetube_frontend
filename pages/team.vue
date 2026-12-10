@@ -254,6 +254,16 @@ watch(
                         >interview</nuxt-link
                       >.
                     </v-list-item>
+                    <v-list-item prepend-icon="mdi-newspaper">
+                      <strong>The Biologist</strong>, the magazine of the
+                      <strong>Royal Society of Biology</strong>, published an
+                      <nuxt-link
+                        href="https://biologist.rsb.org.uk/can_you_squeak_up_please.html"
+                        target="_blank"
+                        >article</nuxt-link
+                      >
+                      presenting MouseTube and its perspectives.
+                    </v-list-item>
                   </v-list>
                 </v-card-text>
               </v-card>

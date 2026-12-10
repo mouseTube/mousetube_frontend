@@ -4,6 +4,7 @@ import { ref, computed, watch, onMounted } from 'vue';
 import debounce from 'lodash-es/debounce';
 import { type AnimalProfile, useAnimalProfileStore } from '@/stores/animalProfile';
 import { useFavoriteStore } from '@/stores/favorite';
+import { useProtocolStore } from '@/stores/protocol';
 import { useSpeciesStore } from '@/stores/species';
 import { type Strain, useStrainStore } from '@/stores/strain';
 import CreateAnimalProfileModal from '@/components/modals/CreateAnimalProfileModal.vue';
@@ -11,6 +12,7 @@ import CreateAnimalProfileModal from '@/components/modals/CreateAnimalProfileMod
 const props = defineProps<{
   modelValue: boolean;
   selectedAnimalProfiles: AnimalProfile[];
+  protocolId?: number | null;
 }>();
 
 const emit = defineEmits<{
@@ -23,6 +25,7 @@ const animalProfileStore = useAnimalProfileStore();
 const favoriteStore = useFavoriteStore();
 const speciesStore = useSpeciesStore();
 const strainStore = useStrainStore();
+const protocolStore = useProtocolStore();
 
 const showCreateModal = ref(false);
 const profileToEdit = ref<any>(null);
@@ -42,6 +45,19 @@ const selectedSex = ref<string | null>(null);
 const selectedAge = ref<string | null>(null);
 const selectedStatus = ref<string | null>(null);
 
+// The protocol fixes the sex and the age of the animals: the table starts filtered on them
+// ("male(s) & female(s)" and "unspecified" filter nothing). The choices can be changed or cleared.
+const SEX_OF_PROTOCOL: Record<string, string> = { 'male(s)': 'male', 'female(s)': 'female' };
+watch(
+  () => props.protocolId,
+  async (id) => {
+    const animals = id ? (await protocolStore.getProtocolById(id))?.animals : undefined;
+    selectedSex.value = SEX_OF_PROTOCOL[animals?.sex ?? ''] ?? null;
+    selectedAge.value = ['pup', 'juvenile', 'adult'].find((a) => a === animals?.age) ?? null;
+  },
+  { immediate: true }
+);
+
 const debouncedSearchQuery = ref(searchQuery.value);
 let debounceTimeout: number | null = null;
 watch(searchQuery, (newVal) => {
@@ -59,7 +75,9 @@ const itemsPerPage = 10;
 const totalCount = ref(0);
 const paginatedProfiles = ref<AnimalProfile[]>([]);
 
+let lastLoad = 0;
 async function loadProfiles() {
+  const load = ++lastLoad;
   try {
     const filters: Record<string, any> = {};
     if (debouncedSearchQuery.value) filters.search = debouncedSearchQuery.value;
@@ -71,6 +89,7 @@ async function loadProfiles() {
     if (sortColumn.value) filters.ordering = (sortDescending.value ? '-' : '') + sortColumn.value;
 
     const data = await animalProfileStore.fetchAnimalProfilesPage(currentPage.value, filters);
+    if (load !== lastLoad) return; // a newer request was made meanwhile
     paginatedProfiles.value = data.results;
     totalCount.value = data.count;
   } catch (err: any) {
@@ -417,7 +436,7 @@ function loadMoreStrains() {
         </div>
 
         <div v-if="paginatedProfiles.length === 0" class="text-center text-medium-emphasis pa-6">
-          No data available
+          No profile matches. Clear a filter above to see more, or create the profile.
         </div>
 
         <div
@@ -560,8 +579,8 @@ function loadMoreStrains() {
   max-width: 280px;
 }
 .ap-filter--small {
-  flex-basis: 110px;
-  min-width: 100px;
+  flex-basis: 145px;
+  min-width: 140px;
 }
 .ap-table {
   overflow-x: auto;
