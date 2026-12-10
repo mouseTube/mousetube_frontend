@@ -639,7 +639,7 @@ onMounted(async () => {
 
     <!-- Form Card -->
     <v-card class="pa-6" outlined>
-      <v-card-title class="d-flex justify-space-between align-center mb-4">
+      <v-card-title class="d-flex flex-wrap justify-space-between align-center ga-3 mb-4">
         <div class="d-flex align-center" style="gap: 12px">
           <h3 class="m-0">Protocol Metadata</h3>
           <v-chip
@@ -656,7 +656,7 @@ onMounted(async () => {
             {{ formData.status }}
           </v-chip>
         </div>
-        <div>
+        <div class="d-flex flex-wrap gr-2">
           <!-- Boutons dynamiques -->
           <v-btn
             v-if="isValidated && !sessionLocked"
@@ -831,7 +831,7 @@ onMounted(async () => {
         </v-alert>
       </v-card-text>
       <v-card-actions class="d-flex justify-end mt-4">
-        <div>
+        <div class="d-flex flex-wrap justify-end gr-2">
           <v-btn
             v-if="isValidated && !sessionLocked"
             variant="outlined"
