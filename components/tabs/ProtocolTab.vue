@@ -124,6 +124,18 @@ const canLinkValidatedProtocol = computed(() => {
 });
 
 const isLinking = ref(false);
+// The API does not make a twin of a protocol: it gives back the one which says the same 8 things.
+// Tell it as soon as the form says them all.
+const twin = ref<Protocol | null>(null);
+const typedFields = () =>
+  isValidated.value ? '' : JSON.stringify([formData.value.animals, formData.value.context]);
+watch(typedFields, async (fields) => {
+  twin.value = null;
+  if (!fields) return;
+  const found = await protocolStore.findProtocol(formData.value).catch(() => null);
+  if (fields === typedFields()) twin.value = found; // not changed while the answer was coming
+});
+
 ////////////////////////////////
 // FUNCTIONS
 ////////////////////////////////
@@ -172,6 +184,14 @@ function resetForm() {
   emit('protocol-saved', { saved: false });
   emit('protocol-dirty', { dirty: false });
   emit('validate', { hasErrors: false, message: '' });
+}
+
+/* The fields of the chosen protocol, unlocked, to make another one out of it. The session keeps
+   its protocol until the new one is saved ("Undo changes" goes back to it). */
+function copyAsNew() {
+  formData.value = { ...formData.value, name: '', status: 'draft' };
+  selectedProtocolObject.value = null;
+  selectedProtocolIdRef.value = 'new';
 }
 
 function mapProtocolToFormData(protocol: Protocol) {
@@ -266,10 +286,13 @@ async function onSubmit() {
       snackbarMessage.value = 'Protocol updated successfully.';
       snackbarColor.value = 'success';
     } else {
+      const existed = await protocolStore.findProtocol(payload).catch(() => null);
       const created = await protocolStore.createProtocol(payload);
       protocolId = created.id;
       resultProtocol = created;
-      snackbarMessage.value = 'Protocol created successfully.';
+      snackbarMessage.value = existed
+        ? 'This protocol already existed: no new one was created.'
+        : 'Protocol created successfully.';
       snackbarColor.value = 'success';
     }
 
@@ -635,6 +658,15 @@ onMounted(async () => {
         </div>
         <div>
           <!-- Boutons dynamiques -->
+          <v-btn
+            v-if="isValidated && !sessionLocked"
+            variant="outlined"
+            prepend-icon="mdi-content-copy"
+            class="mr-2"
+            @click="copyAsNew"
+          >
+            Copy as a new protocol
+          </v-btn>
           <template v-if="canLinkValidatedProtocol">
             <v-btn
               :loading="isLinking"
@@ -793,9 +825,22 @@ onMounted(async () => {
             </v-card-text>
           </v-card>
         </v-form>
+        <v-alert v-if="twin" type="info" variant="tonal" role="status">
+          This protocol already exists: <strong>{{ twin.name }}</strong
+          >. Saving uses it, no duplicate is created.
+        </v-alert>
       </v-card-text>
       <v-card-actions class="d-flex justify-end mt-4">
         <div>
+          <v-btn
+            v-if="isValidated && !sessionLocked"
+            variant="outlined"
+            prepend-icon="mdi-content-copy"
+            class="mr-2"
+            @click="copyAsNew"
+          >
+            Copy as a new protocol
+          </v-btn>
           <template v-if="canLinkValidatedProtocol">
             <v-btn
               :loading="isLinking"

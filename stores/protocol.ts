@@ -160,6 +160,19 @@ export const useProtocolStore = defineStore('protocol', {
       return protocol;
     },
 
+    // The protocol which already says the same 8 things, if there is one (all 8 must be chosen)
+    async findProtocol(data: Omit<Protocol, 'id'>): Promise<Protocol | null> {
+      const params = Object.fromEntries(
+        Object.entries(nestedToFlat(data)).filter(([key]) => /^(animals|context)_/.test(key))
+      );
+      if (Object.values(params).some((value) => !value)) return null;
+      const res = await axios.get(`${useApiBaseUrl()}/protocol/`, {
+        params,
+        headers: this.getAuthHeaders(),
+      });
+      return res.data.results.length ? flatToNested(res.data.results[0]) : null;
+    },
+
     async createProtocol(data: Omit<Protocol, 'id'>) {
       this.error = null;
       try {
