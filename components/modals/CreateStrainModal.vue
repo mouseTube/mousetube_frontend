@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ReviewStatus from '@/components/ReviewStatus.vue';
+import SourceBadges from '@/components/SourceBadges.vue';
 import { ref, computed, onMounted, watch, nextTick } from 'vue';
 import axios from 'axios';
 import { useAuth } from '@/composables/useAuth';
@@ -246,7 +247,7 @@ onMounted(() => {
             </v-select>
 
             <v-combobox
-              :model-value="formData.name"
+              :model-value="formData.name || null"
               :items="suggestions"
               :loading="searching"
               item-title="label"
@@ -256,24 +257,28 @@ onMounted(() => {
               hide-no-data
               variant="outlined"
               autocomplete="off"
+              prepend-inner-icon="mdi-book-search-outline"
               class="mb-1"
               :rules="[(v) => !!v || 'Name is required']"
               :hint="
                 formData.ontology_term
                   ? ''
-                  : `Type to search ${isRat ? 'the Rat Strain Ontology' : 'the Experimental Factor Ontology'}, or write the name as your laboratory does.`
+                  : `Type to search ${isRat ? 'the Rat Strain Ontology' : 'the Experimental Factor Ontology and MouseMine (MGI)'}, or write the name as your laboratory does.`
               "
               persistent-hint
               @update:model-value="onName"
               @update:search="onTyping"
             >
-              <template #label>Name <span style="color: red">*</span></template>
+              <template #label>
+                Name <span style="color: red">*</span>
+                <SourceBadges :sources="isRat ? ['rs'] : ['efo', 'mgi']" />
+              </template>
               <template #item="{ props: itemProps, item }">
-                <v-list-item
-                  v-bind="itemProps"
-                  :title="item.raw.label"
-                  :subtitle="item.raw.curie"
-                />
+                <v-list-item v-bind="itemProps" :title="item.raw.label" :subtitle="item.raw.curie">
+                  <template #append>
+                    <SourceBadges :sources="[item.raw.ontology ?? '']" />
+                  </template>
+                </v-list-item>
               </template>
             </v-combobox>
             <div class="mb-4" style="min-height: 28px">

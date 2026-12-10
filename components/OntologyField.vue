@@ -11,6 +11,7 @@ import { VAutocomplete, VCombobox } from 'vuetify/components';
 import axios from 'axios';
 import { useAuth } from '@/composables/useAuth';
 import { useApiBaseUrl } from '@/composables/useApiBaseUrl';
+import SourceBadges from '@/components/SourceBadges.vue';
 
 const props = defineProps({
   // which vocabulary: species, strain, sex, age, treatment, diet, behavior, organization
@@ -26,6 +27,19 @@ const props = defineProps({
   text: { type: String, default: '' },
 });
 const emit = defineEmits(['update:modelValue', 'update:text']);
+
+// what the API searches for each field (see mousetube_api/utils/ontologies.py)
+const SEARCHED = {
+  species: ['ncbitaxon'],
+  strain: ['efo', 'mgi'],
+  sex: ['pato'],
+  age: ['mmusdv'],
+  treatment: ['chebi'],
+  diet: ['efo'],
+  behavior: ['nbo'],
+  organization: ['ror'],
+};
+const sources = computed(() => (props.ontology ? [props.ontology] : SEARCHED[props.field] || []));
 
 const { token } = useAuth();
 const apiBaseUrl = useApiBaseUrl();
@@ -131,7 +145,7 @@ const hintText = computed(() => {
 <template>
   <component
     :is="freeText ? VCombobox : VAutocomplete"
-    :model-value="freeText ? text : modelValue"
+    :model-value="freeText ? text || null : modelValue"
     :items="items"
     :loading="loading"
     :label="label"
@@ -154,6 +168,7 @@ const hintText = computed(() => {
     @update:model-value="freeText ? updateFree($event) : update($event)"
     @update:search="(text) => (query = text || '')"
   >
+    <template #label>{{ label }}<SourceBadges :sources="sources" /></template>
     <template #item="{ props: itemProps, item }">
       <v-list-item v-bind="itemProps" :title="item.raw.label">
         <template #subtitle>

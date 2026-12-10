@@ -434,9 +434,9 @@ watch(
                   <p>
                     MouseTube is hosted by the <strong>IFB</strong> (Institut Français de
                     Bioinformatique), in France. The other services reached are ORCID (sign-in),
-                    Zenodo (deposit) and public vocabularies (EBI OLS, ROR), which receive only the
-                    term being checked. Administrative actions, such as editing or removing content,
-                    are restricted to authorized users.
+                    Zenodo (deposit) and public vocabularies (EBI OLS, ROR, MouseMine), which
+                    receive only the term being checked. Administrative actions, such as editing or
+                    removing content, are restricted to authorized users.
                   </p>
 
                   <h3 class="text-subtitle-1 font-weight-medium mt-4">6. Cookies</h3>
