@@ -256,6 +256,7 @@ watch(
     <AnimalProfileSelectionModal
       v-model="showSelectionModal"
       :selected-animal-profiles="selectedAnimalProfiles"
+      :protocol-id="props.selectedProtocolId"
       @update:selected-animal-profiles="onUpdateSelectedAnimalProfiles"
     />
 
